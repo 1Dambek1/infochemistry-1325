@@ -1,0 +1,272 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2200" height="3000" viewBox="0 0 2200 3000" role="img" aria-labelledby="title desc">
+  <title id="title">Detailed Architecture of the Neural DOT Regressor</title>
+  <desc id="desc">Detailed diagram of the recipe-level neural architecture used for Daimler oxidation prediction. It shows data sources, property fallback, token and global features, embeddings, char CNN, FiLM-conditioned transformer, multi-pooling, mixture-of-experts head, and two regression outputs.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f6fbff"/>
+      <stop offset="100%" stop-color="#eef4fb"/>
+    </linearGradient>
+    <linearGradient id="titleGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#10466f"/>
+      <stop offset="100%" stop-color="#1b7ab8"/>
+    </linearGradient>
+    <linearGradient id="dataGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e1f2ff"/>
+      <stop offset="100%" stop-color="#cfe7ff"/>
+    </linearGradient>
+    <linearGradient id="featGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#eaf8ef"/>
+      <stop offset="100%" stop-color="#d8f0e1"/>
+    </linearGradient>
+    <linearGradient id="modelGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff0d8"/>
+      <stop offset="100%" stop-color="#ffe3ba"/>
+    </linearGradient>
+    <linearGradient id="poolGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f4ebff"/>
+      <stop offset="100%" stop-color="#e6d7ff"/>
+    </linearGradient>
+    <linearGradient id="headGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffe8ea"/>
+      <stop offset="100%" stop-color="#ffd5db"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#13385a" flood-opacity="0.12"/>
+    </filter>
+    <marker id="arrow" markerWidth="16" markerHeight="16" refX="13" refY="8" orient="auto">
+      <path d="M0,0 L16,8 L0,16 z" fill="#4a6885"/>
+    </marker>
+    <style>
+      .title { font-family: 'Segoe UI', Arial, sans-serif; font-size: 44px; font-weight: 700; fill: #ffffff; }
+      .subtitle { font-family: 'Segoe UI', Arial, sans-serif; font-size: 20px; font-weight: 500; fill: #d8eefc; }
+      .section { font-family: 'Segoe UI', Arial, sans-serif; font-size: 28px; font-weight: 700; fill: #17334d; }
+      .box-title { font-family: 'Segoe UI', Arial, sans-serif; font-size: 22px; font-weight: 700; fill: #153047; }
+      .body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 17px; font-weight: 500; fill: #23445d; }
+      .small { font-family: 'Segoe UI', Arial, sans-serif; font-size: 15px; font-weight: 500; fill: #355870; }
+      .mini { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; font-weight: 500; fill: #4d7088; }
+      .badge { font-family: 'Segoe UI', Arial, sans-serif; font-size: 15px; font-weight: 700; fill: #17334d; }
+      .arrow { stroke: #4a6885; stroke-width: 4; fill: none; marker-end: url(#arrow); }
+      .arrowThin { stroke: #6d87a2; stroke-width: 3; fill: none; marker-end: url(#arrow); }
+      .panel { stroke: #c8d7e6; stroke-width: 1.5; rx: 24; ry: 24; filter: url(#shadow); }
+      .legend { font-family: 'Segoe UI', Arial, sans-serif; font-size: 15px; font-weight: 600; fill: #2f5067; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="2200" height="3000" fill="url(#bg)"/>
+
+  <rect x="70" y="50" width="2060" height="150" rx="30" fill="url(#titleGrad)" filter="url(#shadow)"/>
+  <text x="120" y="115" class="title">Neural DOT Regressor: Detailed End-to-End Architecture</text>
+  <text x="120" y="160" class="subtitle">Recipe-level prediction pipeline for Delta KV100 and Oxidation EOT from component mixtures, sparse properties, and test conditions</text>
+
+  <rect x="70" y="230" width="2060" height="60" rx="18" fill="#dceaf8" opacity="0.9"/>
+  <circle cx="120" cy="260" r="12" fill="#b8dbff"/>
+  <text x="145" y="266" class="legend">Blue = raw data and preprocessing</text>
+  <circle cx="540" cy="260" r="12" fill="#caecd4"/>
+  <text x="565" y="266" class="legend">Green = engineered token/global features</text>
+  <circle cx="1010" cy="260" r="12" fill="#ffe2b3"/>
+  <text x="1035" y="266" class="legend">Orange = neural encoders</text>
+  <circle cx="1395" cy="260" r="12" fill="#e8dbff"/>
+  <text x="1420" y="266" class="legend">Purple = pooling and fusion</text>
+  <circle cx="1755" cy="260" r="12" fill="#ffd6dc"/>
+  <text x="1780" y="266" class="legend">Pink = prediction head</text>
+
+  <text x="70" y="350" class="section">1. Data Sources and Property Recovery</text>
+
+  <rect x="90" y="390" width="500" height="220" class="panel" fill="url(#dataGrad)"/>
+  <text x="120" y="435" class="box-title">Mixture Tables</text>
+  <text x="120" y="472" class="body">train / test rows describe one ingredient in one recipe</text>
+  <text x="120" y="503" class="body">Fields per row:</text>
+  <text x="145" y="534" class="small">- scenario_id</text>
+  <text x="145" y="560" class="small">- component name</text>
+  <text x="145" y="586" class="small">- batch name</text>
+  <text x="145" y="612" class="small">- transformed mass share</text>
+  <text x="145" y="638" class="small">- test conditions: temperature, time, biofuel, catalyst</text>
+
+  <rect x="650" y="390" width="500" height="220" class="panel" fill="url(#dataGrad)"/>
+  <text x="680" y="435" class="box-title">Component Property Table</text>
+  <text x="680" y="472" class="body">Long-format sparse properties for component + batch pairs</text>
+  <text x="680" y="503" class="body">Examples:</text>
+  <text x="705" y="534" class="small">- KV40 / KV100 / VI / NOACK / CCS</text>
+  <text x="705" y="560" class="small">- TBN, Ca, Mg, Zn, P, S, Mo, N, B</text>
+  <text x="705" y="586" class="small">- batch-specific exact measurements</text>
+  <text x="705" y="612" class="small">- typical rows when batch-specific data is absent</text>
+
+  <rect x="1210" y="390" width="830" height="300" class="panel" fill="url(#dataGrad)"/>
+  <text x="1240" y="435" class="box-title">Hierarchical Property Fallback</text>
+  <text x="1240" y="472" class="body">For every numeric property, each component token is recovered through the following chain:</text>
+  <rect x="1260" y="505" width="150" height="48" rx="12" fill="#ffffff" stroke="#95b7d7"/>
+  <text x="1308" y="536" class="badge">exact</text>
+  <rect x="1450" y="505" width="150" height="48" rx="12" fill="#ffffff" stroke="#95b7d7"/>
+  <text x="1490" y="536" class="badge">typical</text>
+  <rect x="1640" y="505" width="180" height="48" rx="12" fill="#ffffff" stroke="#95b7d7"/>
+  <text x="1678" y="536" class="badge">component</text>
+  <rect x="1860" y="505" width="130" height="48" rx="12" fill="#ffffff" stroke="#95b7d7"/>
+  <text x="1896" y="536" class="badge">family</text>
+  <path d="M1410 529 H1440" class="arrowThin"/>
+  <path d="M1600 529 H1630" class="arrowThin"/>
+  <path d="M1820 529 H1850" class="arrowThin"/>
+  <text x="1240" y="598" class="body">For each property, the pipeline also exports source channels:</text>
+  <text x="1265" y="631" class="small">- property value</text>
+  <text x="1435" y="631" class="small">- source id (0 exact, 1 typical, 2 component, 3 family, 4 global)</text>
+  <text x="1265" y="657" class="small">- is_exact flag</text>
+  <text x="1435" y="657" class="small">- is_typical flag</text>
+
+  <text x="70" y="755" class="section">2. Scenario Representation: Tokens + Global Context</text>
+
+  <rect x="90" y="795" width="920" height="520" class="panel" fill="url(#featGrad)"/>
+  <text x="120" y="840" class="box-title">Token Construction: one token = one component in a recipe</text>
+  <text x="120" y="878" class="body">Components are sorted inside each scenario by normalized share.</text>
+  <text x="120" y="915" class="body">Each token receives a large numeric descriptor vector:</text>
+  <text x="145" y="950" class="small">Mass and share features</text>
+  <text x="165" y="978" class="mini">mass_value, share_raw, share_log1p, share_sqrt, share_norm, share_norm_family</text>
+  <text x="145" y="1014" class="small">Condition features copied to each token</text>
+  <text x="165" y="1042" class="mini">temperature, time, biofuel, catalyst, severity_base, severity_catalyst, severity_biofuel, severity_combo</text>
+  <text x="145" y="1078" class="small">Structure features</text>
+  <text x="165" y="1106" class="mini">component repeat count, family count in scenario, family share in scenario, scenario component counts</text>
+  <text x="145" y="1142" class="small">Identity helper channels</text>
+  <text x="165" y="1170" class="mini">component suffix number, batch missing flag, batch typical flag, stable hashes of batch and component</text>
+  <text x="145" y="1206" class="small">Recovered chemistry block for every property</text>
+  <text x="165" y="1234" class="mini">property value + source id + is_exact + is_typical</text>
+  <text x="120" y="1280" class="body">Final token matrix shape before neural encoder:</text>
+  <text x="410" y="1280" class="badge">[batch, max_seq_len=28, token_numeric_dim]</text>
+
+  <rect x="1070" y="795" width="970" height="520" class="panel" fill="url(#featGrad)"/>
+  <text x="1100" y="840" class="box-title">Global Scenario Features: one vector per recipe</text>
+  <text x="1100" y="878" class="body">A separate scenario-level feature vector is built from the whole recipe.</text>
+  <text x="1100" y="915" class="body">Main groups:</text>
+  <text x="1125" y="950" class="small">Conditions and severity:</text>
+  <text x="1340" y="950" class="mini">temperature, time, biofuel, catalyst, severity_* variants</text>
+  <text x="1125" y="986" class="small">Recipe structure:</text>
+  <text x="1340" y="986" class="mini">n_components, n_unique_components, n_unique_families, n_unique_batches</text>
+  <text x="1125" y="1022" class="small">Share statistics:</text>
+  <text x="1340" y="1022" class="mini">mass_sum, share_std, share_max, share_top2, entropy, HHI, weighted quantiles</text>
+  <text x="1125" y="1058" class="small">Family composition:</text>
+  <text x="1340" y="1058" class="mini">family_present, family_share, family_count, family_severity_share</text>
+  <text x="1125" y="1094" class="small">Family interactions:</text>
+  <text x="1340" y="1094" class="mini">family_pair_share_product, family_pair_severity_product</text>
+  <text x="1125" y="1130" class="small">Property aggregates:</text>
+  <text x="1340" y="1130" class="mini">weighted mean, weighted std, max, source-weighted mean, exact share per property</text>
+  <text x="1100" y="1174" class="body">This is the recipe-level chemistry and condition summary used by the global branch.</text>
+  <text x="1100" y="1210" class="body">Final global tensor shape:</text>
+  <text x="1370" y="1210" class="badge">[batch, global_dim]</text>
+
+  <text x="70" y="1395" class="section">3. Token Encoder: Hybrid Embeddings + Molecular Char CNN</text>
+
+  <rect x="90" y="1435" width="400" height="290" class="panel" fill="url(#modelGrad)"/>
+  <text x="120" y="1480" class="box-title">Discrete Embeddings</text>
+  <text x="120" y="1518" class="body">Three lookup embeddings per token:</text>
+  <text x="145" y="1552" class="small">- component_embedding</text>
+  <text x="145" y="1580" class="small">- family_embedding</text>
+  <text x="145" y="1608" class="small">- batch_embedding</text>
+  <text x="120" y="1654" class="body">These give the network a trainable identity prior for the token.</text>
+  <text x="120" y="1692" class="badge">output size for each branch: D_MODEL = 320</text>
+
+  <rect x="540" y="1435" width="420" height="290" class="panel" fill="url(#modelGrad)"/>
+  <text x="570" y="1480" class="box-title">Numeric Token Projection</text>
+  <text x="570" y="1518" class="body">token_numeric -&gt; Linear -&gt; LayerNorm -&gt; GELU -&gt; Dropout</text>
+  <text x="570" y="1562" class="body">This turns the raw engineered token features into a dense token embedding.</text>
+  <text x="570" y="1610" class="small">Role:</text>
+  <text x="630" y="1610" class="mini">compress hundreds of continuous features into one neural token channel</text>
+
+  <rect x="1010" y="1435" width="480" height="290" class="panel" fill="url(#modelGrad)"/>
+  <text x="1040" y="1480" class="box-title">MolecularCharCNN</text>
+  <text x="1040" y="1518" class="body">Input text per token:</text>
+  <text x="1215" y="1518" class="mini">component | batch | family</text>
+  <text x="1040" y="1552" class="body">Pipeline:</text>
+  <text x="1065" y="1582" class="small">character embedding</text>
+  <text x="1065" y="1610" class="small">parallel Conv1D kernels: 3, 5, 7, 9</text>
+  <text x="1065" y="1638" class="small">GELU + max over sequence</text>
+  <text x="1065" y="1666" class="small">Linear -&gt; LayerNorm -&gt; GELU -&gt; Dropout</text>
+  <text x="1040" y="1702" class="badge">char branch output: D_MODEL = 320</text>
+
+  <rect x="1540" y="1435" width="500" height="350" class="panel" fill="url(#modelGrad)"/>
+  <text x="1570" y="1480" class="box-title">Token Fusion</text>
+  <text x="1570" y="1518" class="body">Five token branches are concatenated:</text>
+  <text x="1595" y="1550" class="small">component embedding</text>
+  <text x="1595" y="1578" class="small">family embedding</text>
+  <text x="1595" y="1606" class="small">batch embedding</text>
+  <text x="1595" y="1634" class="small">char-CNN embedding</text>
+  <text x="1595" y="1662" class="small">numeric token projection</text>
+  <text x="1570" y="1704" class="body">Then:</text>
+  <text x="1595" y="1732" class="small">Linear(5 * D_MODEL -&gt; D_MODEL)</text>
+  <text x="1595" y="1760" class="small">LayerNorm -&gt; GELU -&gt; Dropout</text>
+  <text x="1595" y="1788" class="small">ResidualBlock</text>
+
+  <path d="M490 1578 H530" class="arrow"/>
+  <path d="M960 1578 H1000" class="arrow"/>
+  <path d="M1490 1578 H1530" class="arrow"/>
+
+  <text x="70" y="1875" class="section">4. Global Context Encoder and FiLM Conditioning</text>
+
+  <rect x="90" y="1915" width="760" height="280" class="panel" fill="url(#modelGrad)"/>
+  <text x="120" y="1960" class="box-title">Global Encoder</text>
+  <text x="120" y="1998" class="body">global_features -&gt; Linear -&gt; LayerNorm -&gt; GELU -&gt; Dropout</text>
+  <text x="120" y="2038" class="body">Then two ResidualBlocks deepen the recipe-level representation.</text>
+  <text x="120" y="2082" class="body">Output:</text>
+  <text x="220" y="2082" class="badge">global_repr in R^320</text>
+  <text x="120" y="2122" class="small">This vector summarizes recipe chemistry + test conditions before token interaction.</text>
+
+  <rect x="930" y="1915" width="1110" height="330" class="panel" fill="url(#modelGrad)"/>
+  <text x="960" y="1960" class="box-title">FiLM Modulation of Tokens</text>
+  <text x="960" y="1998" class="body">A linear layer predicts gamma and beta from global_repr:</text>
+  <text x="1295" y="1998" class="badge">film(global_repr) -&gt; [gamma, beta]</text>
+  <text x="960" y="2040" class="body">Then every token is modulated before the Transformer:</text>
+  <text x="990" y="2080" class="badge">token = token * (1 + 0.1 * gamma) + 0.1 * beta</text>
+  <text x="960" y="2126" class="body">Meaning:</text>
+  <text x="1040" y="2126" class="small">the same component can be interpreted differently depending on severity, catalyst, biofuel, and overall recipe context.</text>
+  <text x="960" y="2170" class="body">This is a key design choice:</text>
+  <text x="1225" y="2170" class="small">the global branch influences token semantics before attention, not only after pooling.</text>
+
+  <text x="70" y="2335" class="section">5. Recipe Encoder: Transformer over Component Tokens</text>
+
+  <rect x="90" y="2375" width="1950" height="280" class="panel" fill="url(#modelGrad)"/>
+  <text x="120" y="2420" class="box-title">Transformer Encoder</text>
+  <text x="120" y="2458" class="body">Sequence model over the set-like token list using padding masks.</text>
+  <text x="120" y="2496" class="body">Configuration from notebook:</text>
+  <text x="145" y="2530" class="small">- d_model = 320</text>
+  <text x="390" y="2530" class="small">- heads = 10</text>
+  <text x="610" y="2530" class="small">- layers = 6</text>
+  <text x="820" y="2530" class="small">- feedforward = 1280</text>
+  <text x="1140" y="2530" class="small">- dropout = 0.13</text>
+  <text x="145" y="2564" class="small">- activation = GELU</text>
+  <text x="390" y="2564" class="small">- batch_first = True</text>
+  <text x="690" y="2564" class="small">- norm_first = True</text>
+  <text x="120" y="2608" class="body">Its job is to model interactions between components: synergy, antagonism, and context-dependent influence inside the recipe.</text>
+
+  <text x="70" y="2725" class="section">6. Multi-Pooling, Fusion, and Mixture-of-Experts Prediction Head</text>
+
+  <rect x="90" y="2765" width="760" height="180" class="panel" fill="url(#poolGrad)"/>
+  <text x="120" y="2810" class="box-title">Pooling Block</text>
+  <text x="120" y="2846" class="body">The encoded token sequence is collapsed by four different views:</text>
+  <text x="145" y="2878" class="small">- mean pool</text>
+  <text x="315" y="2878" class="small">- max pool</text>
+  <text x="470" y="2878" class="small">- mass-weighted pool</text>
+  <text x="690" y="2878" class="small">- attention pool</text>
+  <text x="120" y="2916" class="small">Attention pool is conditioned by global_repr through a learned query.</text>
+
+  <rect x="900" y="2765" width="510" height="180" class="panel" fill="url(#poolGrad)"/>
+  <text x="930" y="2810" class="box-title">Fusion Vector</text>
+  <text x="930" y="2846" class="body">Concatenate:</text>
+  <text x="955" y="2878" class="small">mean_pool | max_pool | mass_pool | attn_pool | global_repr</text>
+  <text x="930" y="2916" class="badge">fusion_dim = 5 * D_MODEL</text>
+
+  <rect x="1460" y="2765" width="580" height="180" class="panel" fill="url(#headGrad)"/>
+  <text x="1490" y="2810" class="box-title">Gated Mixture of Experts Head</text>
+  <text x="1490" y="2846" class="body">A gating network predicts expert weights.</text>
+  <text x="1490" y="2880" class="body">Five experts each map the same fusion vector to 2 outputs.</text>
+  <text x="1490" y="2916" class="body">Final prediction = weighted sum of expert predictions.</text>
+
+  <path d="M850 2855 H890" class="arrow"/>
+  <path d="M1410 2855 H1450" class="arrow"/>
+
+  <rect x="1700" y="2525" width="340" height="170" class="panel" fill="url(#headGrad)"/>
+  <text x="1730" y="2570" class="box-title">Final Outputs</text>
+  <text x="1730" y="2610" class="body">y1: Delta KV100</text>
+  <text x="1730" y="2642" class="body">y2: Oxidation EOT</text>
+  <text x="1730" y="2678" class="small">The notebook also contains log_vars parameters for uncertainty-style target weighting.</text>
+
+  <path d="M1740 2765 V2705" class="arrow"/>
+
+  <rect x="90" y="2215" width="1950" height="90" rx="20" fill="#eef6fd" stroke="#cadeef"/>
+  <text x="120" y="2268" class="body">Interpretation: the model first builds strong chemistry-aware component tokens, then injects recipe context through FiLM, models inter-component interactions with attention, compresses the recipe by multiple pooling views, and finally uses a gated expert head to predict two coupled regression targets.</text>
+</svg>

@@ -1,0 +1,225 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="3400" viewBox="0 0 2400 3400" role="img" aria-labelledby="title desc">
+  <title id="title">Architecture flow with arrows</title>
+  <desc id="desc">Detailed flowchart with arrows showing how data moves through the neural DOT recipe model.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f7fbff"/>
+      <stop offset="100%" stop-color="#eef5fc"/>
+    </linearGradient>
+    <linearGradient id="header" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0d436b"/>
+      <stop offset="100%" stop-color="#167db9"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="7" stdDeviation="12" flood-color="#102b43" flood-opacity="0.12"/>
+    </filter>
+    <marker id="arrow" markerWidth="16" markerHeight="16" refX="13" refY="8" orient="auto">
+      <path d="M0,0 L16,8 L0,16 z" fill="#4d6d89"/>
+    </marker>
+    <style>
+      .title { font-family: 'Segoe UI', Arial, sans-serif; font-size: 46px; font-weight: 700; fill: #fff; }
+      .subtitle { font-family: 'Segoe UI', Arial, sans-serif; font-size: 21px; font-weight: 500; fill: #dceefd; }
+      .lane { font-family: 'Segoe UI', Arial, sans-serif; font-size: 28px; font-weight: 700; fill: #16344e; }
+      .step { font-family: 'Segoe UI', Arial, sans-serif; font-size: 23px; font-weight: 700; fill: #153047; }
+      .body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 18px; font-weight: 500; fill: #2d5068; }
+      .small { font-family: 'Segoe UI', Arial, sans-serif; font-size: 15px; font-weight: 500; fill: #476984; }
+      .badge { font-family: 'Segoe UI', Arial, sans-serif; font-size: 15px; font-weight: 700; fill: #17334d; }
+      .line { stroke: #4d6d89; stroke-width: 5; fill: none; marker-end: url(#arrow); }
+      .lineThin { stroke: #6f8aa3; stroke-width: 3.5; fill: none; marker-end: url(#arrow); }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="2400" height="3400" fill="url(#bg)"/>
+
+  <rect x="70" y="45" width="2260" height="155" rx="28" fill="url(#header)" filter="url(#shadow)"/>
+  <text x="120" y="105" class="title">Full Architecture Flow with Arrows</text>
+  <text x="120" y="155" class="subtitle">From raw CSV tables -> recovered properties -> token and global tensors -> FiLM-conditioned Transformer -> multi-pooling -> mixture-of-experts -> 2 predictions</text>
+
+  <text x="70" y="285" class="lane">A. Input and Recovery</text>
+  <text x="70" y="980" class="lane">B. Feature Building</text>
+  <text x="70" y="1790" class="lane">C. Neural Encoding</text>
+  <text x="70" y="2860" class="lane">D. Pooling and Outputs</text>
+
+  <!-- Boxes -->
+  <g filter="url(#shadow)">
+    <rect x="90" y="330" width="470" height="220" rx="28" fill="#dff1ff"/>
+    <rect x="650" y="330" width="470" height="220" rx="28" fill="#dff1ff"/>
+    <rect x="1210" y="310" width="1070" height="270" rx="28" fill="#dff1ff"/>
+
+    <rect x="90" y="1030" width="1020" height="500" rx="28" fill="#e8f7ec"/>
+    <rect x="1180" y="1030" width="1100" height="500" rx="28" fill="#e8f7ec"/>
+
+    <rect x="90" y="1840" width="320" height="250" rx="28" fill="#fff0d8"/>
+    <rect x="470" y="1840" width="360" height="250" rx="28" fill="#fff0d8"/>
+    <rect x="890" y="1840" width="420" height="290" rx="28" fill="#fff0d8"/>
+    <rect x="1370" y="1815" width="910" height="365" rx="28" fill="#fff0d8"/>
+
+    <rect x="90" y="2215" width="770" height="250" rx="28" fill="#fff0d8"/>
+    <rect x="930" y="2215" width="1350" height="300" rx="28" fill="#fff0d8"/>
+    <rect x="90" y="2555" width="2190" height="220" rx="28" fill="#fff0d8"/>
+
+    <rect x="90" y="2910" width="650" height="290" rx="28" fill="#f0e5ff"/>
+    <rect x="810" y="2910" width="520" height="290" rx="28" fill="#f0e5ff"/>
+    <rect x="1400" y="2910" width="420" height="290" rx="28" fill="#ffe5ea"/>
+    <rect x="1880" y="2910" width="400" height="290" rx="28" fill="#ffe5ea"/>
+  </g>
+
+  <!-- Content -->
+  <text x="120" y="376" class="step">1. Mixture Tables</text>
+  <text x="120" y="417" class="body">Rows in train/test are component-level recipe rows.</text>
+  <text x="120" y="452" class="small">scenario_id, component, batch, transformed mass share</text>
+  <text x="120" y="478" class="small">temperature, time, biofuel, catalyst</text>
+  <text x="120" y="504" class="small">targets only in train</text>
+
+  <text x="680" y="376" class="step">2. Property Table</text>
+  <text x="680" y="417" class="body">Sparse long-format properties for component + batch.</text>
+  <text x="680" y="452" class="small">KV40, KV100, VI, NOACK, CCS</text>
+  <text x="680" y="478" class="small">TBN, Ca, Mg, Zn, P, S, Mo, N, B</text>
+  <text x="680" y="504" class="small">many missing entries</text>
+
+  <text x="1240" y="356" class="step">3. Property Fallback Engine</text>
+  <text x="1240" y="398" class="body">For each property, the pipeline recovers a value through a fixed hierarchy.</text>
+  <rect x="1270" y="430" width="145" height="46" rx="12" fill="#fff" stroke="#9cbfe0"/>
+  <rect x="1460" y="430" width="155" height="46" rx="12" fill="#fff" stroke="#9cbfe0"/>
+  <rect x="1660" y="430" width="185" height="46" rx="12" fill="#fff" stroke="#9cbfe0"/>
+  <rect x="1890" y="430" width="140" height="46" rx="12" fill="#fff" stroke="#9cbfe0"/>
+  <rect x="2070" y="430" width="150" height="46" rx="12" fill="#fff" stroke="#9cbfe0"/>
+  <text x="1312" y="460" class="badge">exact</text>
+  <text x="1500" y="460" class="badge">typical</text>
+  <text x="1700" y="460" class="badge">component</text>
+  <text x="1928" y="460" class="badge">family</text>
+  <text x="2112" y="460" class="badge">global</text>
+  <path d="M1415 453 H1450" class="lineThin"/>
+  <path d="M1615 453 H1650" class="lineThin"/>
+  <path d="M1845 453 H1880" class="lineThin"/>
+  <path d="M2030 453 H2060" class="lineThin"/>
+  <text x="1240" y="520" class="body">Also exports source metadata:</text>
+  <text x="1268" y="552" class="small">property_value, source_id, is_exact, is_typical</text>
+
+  <text x="120" y="1076" class="step">4. Build Token Features</text>
+  <text x="120" y="1118" class="body">Each component row becomes one token in a scenario sequence.</text>
+  <text x="120" y="1155" class="small">share_raw, share_log1p, share_sqrt, share_norm, share_norm_family</text>
+  <text x="120" y="1182" class="small">temperature, time, biofuel, catalyst</text>
+  <text x="120" y="1209" class="small">severity_base, severity_catalyst, severity_biofuel, severity_combo</text>
+  <text x="120" y="1236" class="small">component repeats, family counts, scenario counts, family share in scenario</text>
+  <text x="120" y="1263" class="small">component hash, batch hash, missing flag, typical flag</text>
+  <text x="120" y="1290" class="small">for every property: value + source + exact flag + typical flag</text>
+  <text x="120" y="1334" class="badge">Output tensor: [batch, max_seq_len=28, token_numeric_dim]</text>
+
+  <text x="1210" y="1076" class="step">5. Build Global Scenario Features</text>
+  <text x="1210" y="1118" class="body">One recipe-level vector is built from the whole scenario.</text>
+  <text x="1210" y="1155" class="small">conditions and severity</text>
+  <text x="1210" y="1182" class="small">n_components, n_unique_components, n_unique_families, n_unique_batches</text>
+  <text x="1210" y="1209" class="small">share_std, share_max, share_top2, entropy, HHI, weighted quantiles</text>
+  <text x="1210" y="1236" class="small">family_present, family_share, family_count, family_severity_share</text>
+  <text x="1210" y="1263" class="small">family_pair_share_product, family_pair_severity_product</text>
+  <text x="1210" y="1290" class="small">weighted mean, weighted std, max, source_wmean, exact_share for each property</text>
+  <text x="1210" y="1334" class="badge">Output tensor: [batch, global_dim]</text>
+
+  <text x="120" y="1886" class="step">6. Embedding Branches</text>
+  <text x="120" y="1928" class="body">component_embedding</text>
+  <text x="120" y="1956" class="body">family_embedding</text>
+  <text x="120" y="1984" class="body">batch_embedding</text>
+  <text x="120" y="2028" class="badge">all three map ids to D_MODEL=320</text>
+
+  <text x="500" y="1886" class="step">7. Numeric Projection</text>
+  <text x="500" y="1928" class="body">token_numeric</text>
+  <text x="500" y="1960" class="body">-> Linear -> LayerNorm</text>
+  <text x="500" y="1992" class="body">-> GELU -> Dropout</text>
+  <text x="500" y="2036" class="badge">dense numeric token channel</text>
+
+  <text x="920" y="1886" class="step">8. Char CNN Branch</text>
+  <text x="920" y="1928" class="body">text = component | batch | family</text>
+  <text x="920" y="1960" class="body">char embedding -> Conv1D kernels 3/5/7/9</text>
+  <text x="920" y="1992" class="body">-> max over sequence -> projection</text>
+  <text x="920" y="2036" class="badge">additional token text-pattern channel</text>
+
+  <text x="1400" y="1860" class="step">9. Token Fusion</text>
+  <text x="1400" y="1902" class="body">Concatenate 5 token channels:</text>
+  <text x="1428" y="1934" class="small">component embedding</text>
+  <text x="1428" y="1960" class="small">family embedding</text>
+  <text x="1428" y="1986" class="small">batch embedding</text>
+  <text x="1428" y="2012" class="small">char-CNN embedding</text>
+  <text x="1428" y="2038" class="small">numeric projection</text>
+  <text x="1400" y="2080" class="body">Then:</text>
+  <text x="1428" y="2110" class="small">Linear(5*D_MODEL -> D_MODEL)</text>
+  <text x="1428" y="2136" class="small">LayerNorm -> GELU -> Dropout -> ResidualBlock</text>
+
+  <text x="120" y="2260" class="step">10. Global Encoder</text>
+  <text x="120" y="2302" class="body">global_features -> Linear -> LayerNorm -> GELU -> Dropout</text>
+  <text x="120" y="2336" class="body">Then two ResidualBlocks produce global_repr.</text>
+  <text x="120" y="2380" class="badge">global_repr in R^320</text>
+
+  <text x="960" y="2260" class="step">11. FiLM Conditioning</text>
+  <text x="960" y="2302" class="body">A linear layer predicts gamma and beta from global_repr.</text>
+  <text x="960" y="2340" class="badge">token = token * (1 + 0.1 * gamma) + 0.1 * beta</text>
+  <text x="960" y="2382" class="body">This lets recipe-level context reshape token semantics before attention.</text>
+
+  <text x="120" y="2600" class="step">12. Transformer Encoder over Tokens</text>
+  <text x="120" y="2640" class="body">The FiLM-modulated token sequence goes through a TransformerEncoder.</text>
+  <text x="120" y="2675" class="small">d_model=320, heads=10, layers=6, ff_dim=1280, dropout=0.13</text>
+  <text x="120" y="2705" class="small">batch_first=True, norm_first=True, GELU, attention mask for padded tokens</text>
+
+  <text x="120" y="2955" class="step">13. Multi-Pooling</text>
+  <text x="120" y="2996" class="body">mean pool</text>
+  <text x="120" y="3022" class="body">max pool</text>
+  <text x="120" y="3048" class="body">mass-weighted pool</text>
+  <text x="120" y="3074" class="body">attention pool with global-conditioned query</text>
+
+  <text x="840" y="2955" class="step">14. Fusion Vector</text>
+  <text x="840" y="2996" class="body">Concatenate:</text>
+  <text x="868" y="3026" class="small">mean | max | mass-weighted | attention | global_repr</text>
+  <text x="840" y="3070" class="badge">fusion_dim = 5 * D_MODEL</text>
+
+  <text x="1430" y="2955" class="step">15. Gating Network</text>
+  <text x="1430" y="2996" class="body">Predict softmax weights over N_EXPERTS = 5.</text>
+  <text x="1430" y="3038" class="body">Chooses which expert regime matters more for the current recipe.</text>
+
+  <text x="1910" y="2955" class="step">16. Experts and Outputs</text>
+  <text x="1910" y="2996" class="body">5 expert MLP heads all see the same fusion vector.</text>
+  <text x="1910" y="3034" class="body">Their predictions are mixed by the gate.</text>
+  <text x="1910" y="3076" class="badge">Final outputs:</text>
+  <text x="1910" y="3104" class="small">1) Delta KV100</text>
+  <text x="1910" y="3130" class="small">2) Oxidation EOT</text>
+
+  <!-- Main arrows -->
+  <path d="M560 440 H640" class="line"/>
+  <path d="M1120 440 H1200" class="line"/>
+  <path d="M1745 580 V660 H600 V1020" class="line"/>
+  <path d="M1745 580 V760 H1730 V1020" class="line"/>
+
+  <path d="M1110 1280 H1170" class="line"/>
+
+  <path d="M1110 1260 V1415 H250 V1830" class="line"/>
+  <path d="M1110 1260 V1415 H650 V1830" class="line"/>
+  <path d="M1110 1260 V1415 H1100 V1830" class="line"/>
+
+  <path d="M410 1965 H1360" class="line"/>
+  <path d="M830 1965 H1360" class="line"/>
+  <path d="M1310 1965 H1360" class="line"/>
+
+  <path d="M1730 2180 V2205" class="line"/>
+  <path d="M860 2335 H920" class="line"/>
+
+  <path d="M1610 2515 V2545" class="line"/>
+
+  <path d="M1185 2775 V2895 H415 V2900" class="line"/>
+  <path d="M1185 2775 V2895 H1070 V2900" class="line"/>
+  <path d="M740 3055 H800" class="line"/>
+  <path d="M1330 3055 H1390" class="line"/>
+  <path d="M1820 3055 H1870" class="line"/>
+
+  <!-- Side explanation -->
+  <rect x="1770" y="615" width="510" height="250" rx="22" fill="#fff8e7" stroke="#ead8ab"/>
+  <text x="1800" y="658" class="step">What the arrows mean</text>
+  <text x="1800" y="700" class="body">Blue/green part:</text>
+  <text x="1940" y="700" class="small">build tensors from raw chemistry tables</text>
+  <text x="1800" y="736" class="body">Orange part:</text>
+  <text x="1940" y="736" class="small">encode component tokens and global recipe context</text>
+  <text x="1800" y="772" class="body">Purple/pink part:</text>
+  <text x="1965" y="772" class="small">compress the recipe and predict 2 targets</text>
+  <text x="1800" y="816" class="small">The model is hybrid: feature engineering + token encoder + transformer + MoE head.</text>
+
+  <rect x="70" y="3260" width="2260" height="90" rx="22" fill="#e9f2fb" stroke="#cedcea"/>
+  <text x="105" y="3315" class="body">Flow summary: CSV tables -> hierarchical property fallback -> token and global feature builders -> component/global neural encoders -> FiLM-conditioned Transformer -> multi-pooling -> gating + experts -> Delta KV100 and Oxidation EOT.</text>
+</svg>
