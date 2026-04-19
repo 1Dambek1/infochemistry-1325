@@ -471,6 +471,18 @@ body::before {
     radial-gradient(circle at 86% 78%, rgba(235, 87, 87, 0.08), transparent 28%);
 }
 
+.architecture-field::before {
+  content: "INFOCHEMISTRY MODEL CANVAS";
+  position: absolute;
+  right: 30px;
+  top: 22px;
+  z-index: 1;
+  color: rgba(24, 52, 77, 0.24);
+  font-size: 0.78rem;
+  font-weight: 900;
+  letter-spacing: 0.18em;
+}
+
 .field-grid-bg {
   position: absolute;
   inset: 0;
@@ -537,6 +549,18 @@ body::before {
   grid-template-columns: minmax(230px, 0.9fr) 54px minmax(230px, 0.9fr) 54px minmax(280px, 1.08fr) 54px minmax(320px, 1.18fr) 54px minmax(230px, 0.9fr);
   align-items: center;
   min-width: 1480px;
+}
+
+.field-main-flow::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  transform: translateY(-50%);
+  background: linear-gradient(90deg, transparent, rgba(24, 52, 77, 0.16), transparent);
+  pointer-events: none;
 }
 
 .field-column {
@@ -729,6 +753,7 @@ body::before {
   border: 2px solid rgba(24, 52, 77, 0.2);
   border-radius: 26px;
   background: rgba(255, 255, 255, 0.55);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.72);
 }
 
 .transformer-loop::after {
@@ -767,6 +792,23 @@ body::before {
   font-size: 0.95rem;
   font-weight: 800;
   text-align: center;
+  position: relative;
+}
+
+.transformer-layer::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -10px;
+  width: 4px;
+  height: 10px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: rgba(24, 52, 77, 0.2);
+}
+
+.transformer-layer:first-of-type::before {
+  display: none;
 }
 
 .attention-layer {
@@ -1656,6 +1698,22 @@ body::before {
   .phase-strip {
     grid-template-columns: repeat(6, minmax(220px, 1fr));
   }
+
+  .field-toolbar {
+    flex-direction: column;
+  }
+
+  .architecture-field {
+    min-height: 700px;
+  }
+
+  .field-main-flow {
+    min-width: 1360px;
+  }
+
+  .field-training-rail {
+    min-width: 860px;
+  }
 }
 
 @media (max-width: 960px) {
@@ -1674,9 +1732,10 @@ body::before {
   .step-card,
   .detail-shell,
   .training-card,
-  .takeaway-card,
-  .machine-shell,
-  .transformation-stage {
+    .takeaway-card,
+    .architecture-field-shell,
+    .machine-shell,
+    .transformation-stage {
     border-radius: 22px;
   }
 
@@ -1689,11 +1748,12 @@ body::before {
   .phase-card,
   .step-card,
   .training-card,
-  .takeaway-card,
-  .machine-shell,
-  .transformation-stage,
-  .detail-progress,
-  .detail-copy {
+    .takeaway-card,
+    .architecture-field-shell,
+    .machine-shell,
+    .transformation-stage,
+    .detail-progress,
+    .detail-copy {
     padding-left: 18px;
     padding-right: 18px;
   }
@@ -1732,6 +1792,43 @@ body::before {
     padding-top: 78px;
   }
 
+  .architecture-field {
+    min-height: 640px;
+    padding: 24px 18px;
+  }
+
+  .architecture-field::before {
+    display: none;
+  }
+
+  .field-main-flow {
+    min-width: 1180px;
+    grid-template-columns: minmax(200px, 0.9fr) 42px minmax(200px, 0.9fr) 42px minmax(240px, 1.08fr) 42px minmax(300px, 1.18fr) 42px minmax(200px, 0.9fr);
+  }
+
+  .field-packet-stream {
+    top: 304px;
+  }
+
+  .field-training-rail {
+    min-width: 720px;
+    grid-template-columns: minmax(140px, 0.7fr) 38px minmax(220px, 1fr) 38px minmax(220px, 1fr);
+    padding: 16px;
+  }
+
+  .field-block {
+    min-height: 146px;
+    padding: 16px;
+  }
+
+  .token-branch-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .transformer-loop {
+    padding: 16px;
+  }
+
   .conveyor-mini {
     grid-template-columns: 1fr;
   }
@@ -1753,5 +1850,59 @@ body::before {
   .detail-nav {
     width: 100%;
     justify-content: space-between;
+  }
+}
+
+@media (max-width: 640px) {
+  .atlas-page {
+    width: min(100vw - 16px, 100%);
+  }
+
+  .hero-copy,
+  .hero-panel,
+  .mode-shell {
+    padding: 16px;
+  }
+
+  .chip-row,
+  .machine-button-row {
+    width: 100%;
+  }
+
+  .chip-button,
+  .machine-button {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .hero-stat-grid {
+    gap: 10px;
+  }
+
+  .architecture-field {
+    min-height: 590px;
+  }
+
+  .field-main-flow {
+    min-width: 1060px;
+    gap: 10px;
+  }
+
+  .field-column-title strong {
+    font-size: 0.9rem;
+  }
+
+  .field-block strong,
+  .machine-node-card h3 {
+    font-size: 1rem;
+  }
+
+  .field-block p,
+  .machine-node-card p {
+    font-size: 0.9rem;
+  }
+
+  .field-training-rail {
+    min-width: 640px;
   }
 }
